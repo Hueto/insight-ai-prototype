@@ -15,7 +15,7 @@ import {
 } from '@/components/ui/sidebar';
 import { Header } from '@/components/header';
 import { Logo } from '@/components/logo';
-import { BarChart, FileText, Home, Settings, GitBranch, Layers } from 'lucide-react';
+import { BarChart, FileText, Home, Settings } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { AnalysisProvider } from '@/context/analysis-context';
@@ -61,30 +61,6 @@ export default function DashboardLayout({
                   <Link href="/reports">
                     <BarChart />
                     <span>Reports</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-               <SidebarMenuItem>
-                <SidebarMenuButton
-                  asChild
-                  isActive={pathname === '/flow'}
-                  tooltip="App Flow"
-                >
-                  <Link href="/flow">
-                    <GitBranch />
-                    <span>App Flow</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-               <SidebarMenuItem>
-                <SidebarMenuButton
-                  asChild
-                  isActive={pathname === '/architecture'}
-                  tooltip="Architecture"
-                >
-                  <Link href="/architecture">
-                    <Layers />
-                    <span>Architecture</span>
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
