@@ -28,7 +28,7 @@ export default function DashboardPage() {
     setIsLoading(true);
     console.log("Analysis triggered with data:", ingestionData);
     setAnalysisState({ dealNote: null, riskIndicators: null, benchmark: null, recommendation: null });
-    
+    console.log("After setting analysis State");
     try {
       const analysisResult = await analyzeStartupData(ingestionData.text, ingestionData.files);
       if (analysisResult) {

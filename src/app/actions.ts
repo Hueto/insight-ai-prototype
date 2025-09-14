@@ -14,6 +14,7 @@ export async function analyzeStartupData(text?: string, files?: { name: string; 
       dataParts.push(text);
     }
 
+    console.log("outside");
     if (files && files.length > 0) {
       // Process files sequentially to avoid overwhelming the server
       for (const file of files) {
