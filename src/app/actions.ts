@@ -6,6 +6,7 @@ import {
 } from '@/ai/flows/generate-investor-recommendations';
 import type { GenerateInvestorRecommendationsInput } from '@/lib/types';
 import { extractAndValidateClaims } from '@/ai/flows/extract-and-validate-claims';
+import { validateSingleClaim } from '@/ai/flows/validate-single-claim';
 
 
 export async function analyzeStartupData(startupData: string) {
@@ -41,5 +42,18 @@ export async function getRecommendation(input: GenerateInvestorRecommendationsIn
     } catch (error) {
         console.error("Error getting recommendation:", error);
         throw new Error("Failed to generate recommendation.");
+    }
+}
+
+export async function validateSingleClaimAction(claim: string) {
+    try {
+        if (!claim || !claim.trim()) {
+            throw new Error("No claim to validate. Please provide a claim.");
+        }
+        const validationResult = await validateSingleClaim({ claim });
+        return validationResult;
+    } catch (error) {
+        console.error("Error in validateSingleClaimAction function:", error);
+        throw new Error("Failed to validate the claim.");
     }
 }

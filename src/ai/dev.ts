@@ -6,3 +6,4 @@ import '@/ai/flows/generate-investor-recommendations.ts';
 import '@/ai/flows/extract-text-from-document.ts';
 import '@/ai/flows/extract-and-validate-claims.ts';
 import '@/ai/flows/extract-urls.ts';
+import '@/ai/flows/validate-single-claim.ts';

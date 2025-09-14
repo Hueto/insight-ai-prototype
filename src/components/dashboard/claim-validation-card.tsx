@@ -1,15 +1,29 @@
 'use client';
 
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { validateSingleClaimAction } from '@/app/actions';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
-import { CheckCircle, XCircle, AlertCircle, FileCheck } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Form, FormControl, FormField, FormItem, FormLabel } from '@/components/ui/form';
+import { Textarea } from '@/components/ui/textarea';
+import { CheckCircle, XCircle, AlertCircle, FileCheck, Wand2 } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 import type { ValidatedClaim } from '@/lib/types';
+import { Separator } from '../ui/separator';
 
 interface ClaimValidationCardProps {
   claims: ValidatedClaim[] | null;
 }
+
+const manualClaimSchema = z.object({
+  claim: z.string().min(10, "Please enter a claim to validate (minimum 10 characters)."),
+});
 
 const ValidationIcon = ({ validation }: { validation: ValidatedClaim['validation'] }) => {
   switch (validation) {
@@ -37,7 +51,35 @@ const getBadgeVariant = (validation: ValidatedClaim['validation']) => {
     }
 }
 
-export default function ClaimValidationCard({ claims }: ClaimValidationCardProps) {
+export default function ClaimValidationCard({ claims: initialClaims }: ClaimValidationCardProps) {
+  const [allClaims, setAllClaims] = useState<ValidatedClaim[]>(initialClaims || []);
+  const [isManualLoading, setIsManualLoading] = useState(false);
+  const { toast } = useToast();
+
+   const form = useForm<{ claim: string }>({
+    resolver: zodResolver(manualClaimSchema),
+    defaultValues: {
+      claim: "",
+    },
+  });
+
+  const handleManualSubmit = async (values: { claim: string }) => {
+    setIsManualLoading(true);
+    try {
+      const result = await validateSingleClaimAction(values.claim);
+      setAllClaims(prevClaims => [result, ...prevClaims]);
+      form.reset();
+    } catch (error) {
+      toast({
+        variant: "destructive",
+        title: "Validation Failed",
+        description: "There was an error validating your claim. Please try again.",
+      });
+    } finally {
+      setIsManualLoading(false);
+    }
+  };
+
 
   return (
     <Card>
@@ -49,9 +91,35 @@ export default function ClaimValidationCard({ claims }: ClaimValidationCardProps
         <CardDescription>AI-powered fact-checking of key claims against public web data.</CardDescription>
       </CardHeader>
       <CardContent>
-        {claims && claims.length > 0 ? (
-          <Accordion type="single" collapsible className="w-full">
-            {claims.map((item, index) => (
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(handleManualSubmit)} className="space-y-4">
+             <FormField
+              control={form.control}
+              name="claim"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>On-Demand Fact-Check</FormLabel>
+                  <FormControl>
+                    <Textarea
+                      placeholder="Enter a specific claim to validate, e.g., 'Our revenue grew 300% last quarter.'"
+                      {...field}
+                      disabled={isManualLoading}
+                    />
+                  </FormControl>
+                </FormItem>
+              )}
+            />
+            <Button type="submit" disabled={isManualLoading}>
+               {isManualLoading ? 'Validating...' : <><Wand2 className="mr-2 h-4 w-4" /> Validate Claim</>}
+            </Button>
+          </form>
+        </Form>
+
+        <Separator className="my-6" />
+
+        {allClaims && allClaims.length > 0 ? (
+          <Accordion type="single" collapsible className="w-full" defaultValue="item-0">
+            {allClaims.map((item, index) => (
               <AccordionItem value={`item-${index}`} key={index}>
                 <AccordionTrigger>
                   <div className="flex w-full items-center justify-between pr-4">
