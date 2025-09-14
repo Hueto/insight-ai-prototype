@@ -18,7 +18,7 @@ import { extractTextFromDocument } from '@/ai/flows/extract-text-from-document';
 export async function analyzeStartupData(text?: string, files?: { name: string; data: string; contentType: string }[]) {
   try {
     const dataParts: string[] = [];
-    if (text) {
+    if (text && text.trim()) {
       dataParts.push(text);
     }
 
@@ -32,6 +32,14 @@ export async function analyzeStartupData(text?: string, files?: { name: string; 
     }
 
     const combinedData = dataParts.join('\n\n');
+
+    if (!combinedData) {
+        // If there's no data to analyze, return early.
+        return {
+            dealNote: null,
+            riskIndicators: null,
+        };
+    }
     
     const [dealNoteResult, riskIndicatorsResult] = await Promise.all([
       generateAiDealNote({ startupData: combinedData }),
