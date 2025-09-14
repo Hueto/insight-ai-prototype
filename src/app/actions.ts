@@ -15,13 +15,13 @@ export async function analyzeStartupData(text?: string, files?: { name: string; 
     }
 
     if (files && files.length > 0) {
-      const fileProcessingPromises = files.map(file => {
+      // Process files sequentially to avoid overwhelming the server
+      for (const file of files) {
         const dataUri = `data:${file.contentType};base64,${file.data}`;
         console.log("Processing file with Data URI:", dataUri.substring(0, 100) + '...');
-        return extractTextFromDocument({ docDataUri: dataUri });
-      });
-      const extractedTexts = await Promise.all(fileProcessingPromises);
-      dataParts.push(...extractedTexts.map(t => t.text));
+        const extractedText = await extractTextFromDocument({ docDataUri: dataUri });
+        dataParts.push(extractedText.text);
+      }
     }
 
     const combinedData = dataParts.join('\n\n').trim();
