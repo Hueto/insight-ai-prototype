@@ -39,7 +39,7 @@ export type GenerateInvestorRecommendationsInput = z.infer<
 >;
 
 const GenerateInvestorRecommendationsOutputSchema = z.object({
-  recommendation: z.string().describe('The investor recommendation.'),
+  recommendation: z.enum(['Strong Pass', 'Leaning Pass', 'Leaning No', 'Hard No']).describe('The investor recommendation.'),
   reasoning: z.string().describe('The reasoning behind the recommendation.'),
 });
 
@@ -57,11 +57,16 @@ const prompt = ai.definePrompt({
   name: 'generateInvestorRecommendationsPrompt',
   input: {schema: GenerateInvestorRecommendationsInputSchema},
   output: {schema: GenerateInvestorRecommendationsOutputSchema},
-  prompt: `You are an experienced venture capital investor.
-Based on the following deal notes and the specified weightings for team, market, product, and financials, provide an investor recommendation and the reasoning behind it.
+  prompt: `You are a decisive and experienced venture capital partner. Your task is to provide a clear investment recommendation based on the provided deal notes and investor-defined weightings.
+
+Your recommendation must be one of the following: 'Strong Pass', 'Leaning Pass', 'Leaning No', 'Hard No'.
+
+Analyze the deal notes provided. Then, apply the given weights to formulate your final decision. A high weight in an area means it is critically important to the investor. If the deal notes show weakness in a heavily weighted area, you should lean towards a 'No'. If the notes show strength in a heavily weighted area, you should lean towards a 'Pass'.
+
+Your reasoning should be formal, concise, and directly justify your chosen recommendation by referencing how the startup performs against the weighted criteria.
 
 Deal Notes:
-{{dealNotes}}
+{{{dealNotes}}}
 
 Weightings:
 Team: {{teamWeight}}
@@ -69,9 +74,7 @@ Market: {{marketWeight}}
 Product: {{productWeight}}
 Financials: {{financialsWeight}}
 
-Recommendation Format:
-Recommendation: [Your Recommendation]
-Reasoning: [Explanation of your reasoning, considering the deal notes and weightings]`,
+Provide your output as a clean JSON object with 'recommendation' and 'reasoning' fields.`,
 });
 
 const generateInvestorRecommendationsFlow = ai.defineFlow(

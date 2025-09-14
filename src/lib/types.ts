@@ -74,6 +74,28 @@ export const ValidatedClaimSchema = z.object({
 });
 export type ValidatedClaim = z.infer<typeof ValidatedClaimSchema>;
 
+export const FinancialProjectionSchema = z.object({
+    year: z.number(),
+    revenue: z.number(),
+    profit: z.number(),
+});
+export type FinancialProjection = z.infer<typeof FinancialProjectionSchema>;
+
+export const MarketProjectionSchema = z.object({
+    year: z.number(),
+    marketSize: z.number(),
+});
+export type MarketProjection = z.infer<typeof MarketProjectionSchema>;
+
+export const GenerateProjectionsOutputSchema = z.object({
+  financialSummary: z.string(),
+  financialProjections: z.array(FinancialProjectionSchema),
+  marketSummary: z.string(),
+  marketProjections: z.array(MarketProjectionSchema),
+});
+export type GenerateProjectionsOutput = z.infer<typeof GenerateProjectionsOutputSchema>;
+
+
 export type AnalysisState = {
   startupData: string | null;
   dealNote: string | null;

@@ -1,17 +1,54 @@
 'use client';
 
+import { useState } from 'react';
 import { useAnalysis } from '@/context/analysis-context';
+import { generateProjectionsAction } from '@/app/actions';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { BarChart, FileText, CheckCircle, BrainCircuit } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { useToast } from '@/hooks/use-toast';
+import { BarChart, FileText, CheckCircle, BrainCircuit, Bot } from 'lucide-react';
 import ScoreDistributionChart from './report-charts/score-distribution-chart';
 import MarketVsFinancialsChart from './report-charts/market-vs-financials-chart';
 import TeamAndProductChart from './report-charts/team-product-chart';
 import ReportSummary from './report-charts/report-summary';
+import FinancialProjectionChart from './report-charts/financial-projection-chart';
+import MarketProjectionChart from './report-charts/market-projection-chart';
+import { Skeleton } from '@/components/ui/skeleton';
+import type { GenerateProjectionsOutput } from '@/lib/types';
+
 
 export default function ReportsPage() {
   const { analysisState } = useAnalysis();
-  const { riskIndicators, recommendation, dealNote, claimValidation, benchmark } = analysisState;
+  const { riskIndicators, recommendation, dealNote, claimValidation, benchmark, startupData } = analysisState;
+  const [projections, setProjections] = useState<GenerateProjectionsOutput | null>(null);
+  const [isLoadingProjections, setIsLoadingProjections] = useState(false);
+  const { toast } = useToast();
+
+  const handleGenerateProjections = async () => {
+    if (!startupData) {
+      toast({
+        variant: 'destructive',
+        title: 'Missing Data',
+        description: 'Startup data is not available to generate projections.',
+      });
+      return;
+    }
+    setIsLoadingProjections(true);
+    try {
+      const result = await generateProjectionsAction(startupData);
+      setProjections(result);
+    } catch (error) {
+      toast({
+        variant: 'destructive',
+        title: 'Projection Generation Failed',
+        description: `There was an error generating projections. ${error instanceof Error ? error.message : ''}`,
+      });
+    } finally {
+      setIsLoadingProjections(false);
+    }
+  };
+
 
   const hasData = dealNote || riskIndicators || recommendation || claimValidation || benchmark;
 
@@ -79,6 +116,54 @@ export default function ReportsPage() {
             </CardContent>
           </Card>
         </div>
+
+        <Card>
+            <CardHeader className="flex flex-row items-center justify-between">
+                <div className="space-y-1.5">
+                    <CardTitle className="flex items-center gap-2">
+                        <Bot className="text-primary" />
+                        <span>AI-Generated Projections</span>
+                    </CardTitle>
+                    <CardDescription>
+                       5-year financial and market forecasts based on startup data and web research.
+                    </CardDescription>
+                </div>
+                <Button onClick={handleGenerateProjections} disabled={isLoadingProjections}>
+                    {isLoadingProjections ? 'Generating...' : 'Generate Projections'}
+                </Button>
+            </CardHeader>
+            <CardContent className="space-y-8">
+                 {isLoadingProjections && (
+                    <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+                        <Skeleton className="h-64 w-full" />
+                        <Skeleton className="h-64 w-full" />
+                    </div>
+                )}
+                {projections ? (
+                    <>
+                        <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+                           <div>
+                                <h3 className="font-semibold">Financial Projection (5-Year)</h3>
+                                <p className="text-sm text-muted-foreground mb-4">{projections.financialSummary}</p>
+                                <FinancialProjectionChart projections={projections.financialProjections} />
+                            </div>
+                             <div>
+                                <h3 className="font-semibold">Market Growth Projection (5-Year)</h3>
+                                 <p className="text-sm text-muted-foreground mb-4">{projections.marketSummary}</p>
+                                <MarketProjectionChart projections={projections.marketProjections} />
+                            </div>
+                        </div>
+                    </>
+                ) : (
+                   !isLoadingProjections && (
+                     <div className="flex items-center justify-center rounded-lg border border-dashed p-12 text-center">
+                        <p className="text-muted-foreground">Click "Generate Projections" to create financial and market forecasts.</p>
+                    </div>
+                   )
+                )}
+            </CardContent>
+        </Card>
+
 
         <div className="grid gap-8 lg:grid-cols-2">
             <Card>
