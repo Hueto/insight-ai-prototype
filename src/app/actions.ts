@@ -15,7 +15,7 @@ import {
 import type { CompareStartupToPeersInput, GenerateInvestorRecommendationsInput } from '@/lib/types';
 import { extractTextFromDocument } from '@/ai/flows/extract-text-from-document';
 
-export async function analyzeStartupData(text?: string, files?: { data: string; contentType: string }[]) {
+export async function analyzeStartupData(text?: string, files?: { name: string; data: string; contentType: string }[]) {
   try {
     let combinedData = text || '';
 
