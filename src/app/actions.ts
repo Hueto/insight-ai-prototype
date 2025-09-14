@@ -14,8 +14,6 @@ import {
 } from '@/ai/flows/generate-investor-recommendations';
 import type { CompareStartupToPeersInput, GenerateInvestorRecommendationsInput } from '@/lib/types';
 import { extractTextFromDocument } from '@/ai/flows/extract-text-from-document';
-import { Document } from 'genkit';
-
 
 export async function analyzeStartupData(text?: string, files?: { data: string; contentType: string }[]) {
   try {
@@ -24,7 +22,7 @@ export async function analyzeStartupData(text?: string, files?: { data: string; 
     if (files && files.length > 0) {
       const fileProcessingPromises = files.map(file => {
         const dataUri = `data:${file.contentType};base64,${file.data}`;
-        return extractTextFromDocument(Document.fromData(dataUri, file.contentType));
+        return extractTextFromDocument({ docDataUri: dataUri });
       });
       const extractedTexts = await Promise.all(fileProcessingPromises);
       combinedData += '\n\n' + extractedTexts.map(t => t.text).join('\n\n');

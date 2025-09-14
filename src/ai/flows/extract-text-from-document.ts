@@ -4,39 +4,45 @@
  * @fileoverview Extracts text from a document.
  * 
  * - extractTextFromDocument - A function that handles document text extraction.
+ * - ExtractTextFromDocumentInput - The input type for the extractTextFromDocument function.
  * - ExtractTextOutput - The return type for the extractTextFromDocument function.
  */
 
 import { ai } from '@/ai/genkit';
-import { Document } from 'genkit';
-import { ExtractTextOutputSchema, type ExtractTextOutput } from '@/lib/types';
+import {
+  ExtractTextFromDocumentInputSchema,
+  ExtractTextOutputSchema,
+  type ExtractTextFromDocumentInput,
+  type ExtractTextOutput,
+} from '@/lib/types';
 
 
 export async function extractTextFromDocument(
-  doc: Document
+  input: ExtractTextFromDocumentInput
 ): Promise<ExtractTextOutput> {
-  return extractTextFromDocumentFlow(doc);
+  return extractTextFromDocumentFlow(input);
 }
+
+const prompt = ai.definePrompt({
+    name: 'extractTextPrompt',
+    input: { schema: ExtractTextFromDocumentInputSchema },
+    output: { schema: ExtractTextOutputSchema },
+    prompt: `Extract all the text from the following document. If the document is an image or audio file with speech, transcribe the speech.
+
+Document:
+{{media url=docDataUri}}
+`
+});
+
 
 const extractTextFromDocumentFlow = ai.defineFlow(
   {
     name: 'extractTextFromDocumentFlow',
-    inputSchema: Document.schema,
+    inputSchema: ExtractTextFromDocumentInputSchema,
     outputSchema: ExtractTextOutputSchema,
   },
-  async (doc) => {
-    const { output } = await ai.generate({
-      prompt: [
-        {
-          text: 'Extract all the text from the following document. If the document is an image or audio file with speech, transcribe the speech.',
-        },
-        doc,
-      ],
-      output: {
-        format: 'text',
-      },
-    });
-
-    return { text: output?.text ?? '' };
+  async (input) => {
+    const { output } = await prompt(input);
+    return output!;
   }
 );
