@@ -114,7 +114,7 @@ export default function ClaimValidationCard({ claims: initialClaims }: ClaimVali
   };
 
   return (
-    <Card className="flex flex-col">
+    <Card className="flex flex-col relative overflow-hidden transition-all duration-300 hover:border-primary/20 hover:shadow-2xl hover:shadow-primary/10">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <FileCheck className="text-primary" />
@@ -138,7 +138,7 @@ export default function ClaimValidationCard({ claims: initialClaims }: ClaimVali
                   </div>
                 </AccordionTrigger>
                 <AccordionContent>
-                  <Alert>
+                  <Alert className="bg-secondary/50 border-secondary">
                     <AlertTitle>Reasoning</AlertTitle>
                     <AlertDescription className="space-y-4">
                         <p>{item.reasoning}</p>

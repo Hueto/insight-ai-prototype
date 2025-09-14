@@ -23,7 +23,7 @@ export default function RiskIndicatorCard({ riskIndicators }: RiskIndicatorCardP
   }
 
   return (
-    <Card>
+    <Card className="relative overflow-hidden transition-all duration-300 hover:border-primary/20 hover:shadow-2xl hover:shadow-primary/10">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <ShieldAlert className="text-primary" />
@@ -45,7 +45,7 @@ export default function RiskIndicatorCard({ riskIndicators }: RiskIndicatorCardP
                   </div>
                 </AccordionTrigger>
                 <AccordionContent>
-                  <Alert>
+                  <Alert className="bg-secondary/50 border-secondary">
                     <AlertTitle className="flex items-center justify-between">
                       <span>Supporting Evidence</span>
                       <span className="font-mono text-xs">Confidence: {(risk.confidenceScore * 100).toFixed(0)}%</span>
@@ -61,7 +61,7 @@ export default function RiskIndicatorCard({ riskIndicators }: RiskIndicatorCardP
             ))}
           </Accordion>
         ) : (
-          <div className="flex items-center justify-center p-8 text-center text-sm text-muted-foreground">
+          <div className="flex items-center justify-center rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
             <p>No significant risks identified.</p>
           </div>
         )}

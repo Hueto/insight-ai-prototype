@@ -7,7 +7,7 @@ interface DealNoteCardProps {
 
 export default function DealNoteCard({ dealNote }: DealNoteCardProps) {
   return (
-    <Card>
+    <Card className="relative overflow-hidden transition-all duration-300 hover:border-primary/20 hover:shadow-2xl hover:shadow-primary/10">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <FileText className="text-primary" />

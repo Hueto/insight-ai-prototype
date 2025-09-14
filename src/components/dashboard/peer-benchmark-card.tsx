@@ -79,7 +79,7 @@ export default function PeerBenchmarkCard({ benchmark: initialBenchmark, startup
   const { introduction, competitors } = benchmark || {};
 
   return (
-    <Card className="flex flex-col">
+    <Card className="flex flex-col relative overflow-hidden transition-all duration-300 hover:border-primary/20 hover:shadow-2xl hover:shadow-primary/10">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <BarChart className="text-primary" />
@@ -89,9 +89,9 @@ export default function PeerBenchmarkCard({ benchmark: initialBenchmark, startup
       </CardHeader>
       <CardContent className="flex-1 space-y-6">
         {introduction && (
-            <div>
+            <div className="prose prose-sm max-w-none dark:prose-invert">
               <h4 className="font-semibold text-foreground">Summary</h4>
-              <p className="mt-2 whitespace-pre-wrap font-body text-sm text-foreground">
+              <p className="mt-2 whitespace-pre-wrap font-body text-foreground">
                 {introduction}
               </p>
             </div>
@@ -104,7 +104,7 @@ export default function PeerBenchmarkCard({ benchmark: initialBenchmark, startup
               {competitors.map((competitor, index) => (
                 <div key={index} className="rounded-lg border bg-secondary/30 p-4">
                   <h5 className="font-semibold text-foreground">{competitor.name}</h5>
-                  <p className="mt-2 whitespace-pre-wrap font-body text-sm text-foreground">{competitor.analysis}</p>
+                  <p className="mt-2 whitespace-pre-wrap font-body text-sm text-foreground/80">{competitor.analysis}</p>
                 </div>
               ))}
             </div>
@@ -115,7 +115,7 @@ export default function PeerBenchmarkCard({ benchmark: initialBenchmark, startup
           </div>
         )}
       </CardContent>
-      <CardFooter>
+      <CardFooter className="border-t pt-6">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(handleManualSubmit)} className="w-full space-y-2">
              <FormField

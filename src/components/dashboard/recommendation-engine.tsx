@@ -14,6 +14,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
 import { GenerateInvestorRecommendationsInputSchema, type GenerateInvestorRecommendationsInput } from '@/lib/types';
 import { useAnalysis } from '@/context/analysis-context';
+import { Badge } from '../ui/badge';
 
 interface RecommendationEngineProps {
   dealNote: string;
@@ -53,8 +54,23 @@ export default function RecommendationEngine({ dealNote }: RecommendationEngineP
 
   const recommendation = analysisState.recommendation;
 
+  const getRecommendationVariant = (rec: string | undefined) => {
+    switch (rec) {
+      case 'Strong Pass':
+        return 'default';
+      case 'Leaning Pass':
+        return 'secondary';
+      case 'Leaning No':
+        return 'outline';
+      case 'Hard No':
+        return 'destructive';
+      default:
+        return 'secondary';
+    }
+  };
+
   return (
-    <Card>
+    <Card className="relative overflow-hidden transition-all duration-300 hover:border-primary/20 hover:shadow-2xl hover:shadow-primary/10">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <BrainCircuit className="text-primary" />
@@ -79,14 +95,16 @@ export default function RecommendationEngine({ dealNote }: RecommendationEngineP
         </Form>
         {isLoading && <Skeleton className="mt-4 h-32 w-full" />}
         {recommendation && (
-          <div className="mt-6 rounded-lg border bg-background p-4 space-y-4">
+          <div className="mt-6 rounded-lg border bg-secondary/30 p-4 space-y-4">
             <div>
               <h4 className="font-semibold text-foreground">Recommendation</h4>
-              <p className="mt-1 text-lg font-headline font-semibold text-primary">{recommendation.recommendation}</p>
+               <Badge variant={getRecommendationVariant(recommendation.recommendation)} className="mt-2 text-base">
+                {recommendation.recommendation}
+              </Badge>
             </div>
             <div>
               <h4 className="font-semibold text-foreground">Reasoning</h4>
-              <p className="mt-1 whitespace-pre-wrap font-body text-sm text-foreground">{recommendation.reasoning}</p>
+              <p className="mt-1 whitespace-pre-wrap font-body text-sm text-foreground/80">{recommendation.reasoning}</p>
             </div>
           </div>
         )}

@@ -2,7 +2,7 @@
 'use client';
 
 import { useState } from 'react';
-import { analyzeStartupData } from '@/app/actions';
+import { analyzeStartupData, validateClaims } from '@/app/actions';
 import { extractTextFromDocument } from '@/ai/flows/extract-text-from-document';
 import { extractUrls } from '@/ai/flows/extract-urls';
 import DataIngestionForm from '@/components/dashboard/data-ingestion-form';
@@ -115,7 +115,7 @@ ${urls.join('\n')}
   const showResults = !isLoading && (analysisState.dealNote);
 
   return (
-    <main className="flex-1 overflow-auto p-4 md:p-8">
+    <main className="relative flex-1 overflow-auto p-4 md:p-8">
       <div className="mx-auto grid max-w-7xl gap-8">
         <div className="flex flex-col gap-2">
           <h1 className="font-headline text-3xl font-semibold">AI Deal Analysis</h1>
@@ -146,7 +146,7 @@ ${urls.join('\n')}
               {analysisState.dealNote && (
                 <RecommendationEngine dealNote={analysisState.dealNote} />
               )}
-              <ClaimValidationCard claims={analysisState.claimValidation} />
+               <ClaimValidationCard claims={analysisState.claimValidation} />
             </div>
             <div className="flex flex-col gap-8">
               <RiskIndicatorCard riskIndicators={analysisState.riskIndicators} />

@@ -18,6 +18,9 @@ import { BarChart, FileText, Home, Settings } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { AnalysisProvider } from '@/context/analysis-context';
+import GridPattern from '@/components/ui/grid-pattern';
+import { cn } from '@/lib/utils';
+
 
 export default function DashboardLayout({
   children,
@@ -84,6 +87,16 @@ export default function DashboardLayout({
           </SidebarFooter>
         </Sidebar>
         <SidebarInset>
+           <GridPattern
+            width={30}
+            height={30}
+            x={-1}
+            y={-1}
+            className={cn(
+              '[mask-image:linear-gradient(to_bottom_right,white,transparent,transparent)]',
+              'absolute inset-0 h-full w-full fill-gray-400/30 stroke-gray-400/30'
+            )}
+          />
           <Header />
           {children}
         </SidebarInset>
