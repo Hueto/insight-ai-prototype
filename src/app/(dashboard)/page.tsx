@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { analyzeStartupData, validateClaims } from '@/app/actions';
+import { analyzeStartupData } from '@/app/actions';
 import { extractTextFromDocument } from '@/ai/flows/extract-text-from-document';
 import { extractUrls } from '@/ai/flows/extract-urls';
 import DataIngestionForm from '@/components/dashboard/data-ingestion-form';
@@ -86,10 +86,7 @@ ${urls.join('\n')}
         startupData: combinedData,
       }));
 
-      const [analysisResult, validationResult] = await Promise.all([
-        analyzeStartupData(combinedData),
-        validateClaims(combinedData),
-      ]);
+      const analysisResult = await analyzeStartupData(combinedData);
 
       if (analysisResult) {
         setAnalysisState((prevState) => ({
@@ -100,12 +97,6 @@ ${urls.join('\n')}
         }));
       }
 
-      if (validationResult) {
-        setAnalysisState((prevState) => ({
-          ...prevState,
-          claimValidation: validationResult.claims,
-        }));
-      }
     } catch (error) {
       toast({
         variant: 'destructive',
@@ -119,7 +110,7 @@ ${urls.join('\n')}
     }
   };
 
-  const showResults = !isLoading && (analysisState.dealNote || analysisState.claimValidation);
+  const showResults = !isLoading && (analysisState.dealNote);
 
   return (
     <main className="flex-1 overflow-auto p-4 md:p-8">

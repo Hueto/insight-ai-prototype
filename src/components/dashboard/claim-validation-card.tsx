@@ -1,10 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { validateSingleClaimAction } from '@/app/actions';
+import { validateSingleClaimAction, validateClaims } from '@/app/actions';
+import { useAnalysis } from '@/context/analysis-context';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -12,9 +13,10 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { CheckCircle, XCircle, AlertCircle, FileCheck, Send, Quote } from 'lucide-react';
+import { CheckCircle, XCircle, AlertCircle, FileCheck, Send, Quote, Wand2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import type { ValidatedClaim } from '@/lib/types';
+import { Skeleton } from '../ui/skeleton';
 
 interface ClaimValidationCardProps {
   claims: ValidatedClaim[] | null;
@@ -51,16 +53,48 @@ const getBadgeVariant = (validation: ValidatedClaim['validation']) => {
 }
 
 export default function ClaimValidationCard({ claims: initialClaims }: ClaimValidationCardProps) {
+  const { analysisState, setAnalysisState } = useAnalysis();
+  const { startupData } = analysisState;
   const [allClaims, setAllClaims] = useState<ValidatedClaim[]>(initialClaims || []);
   const [isManualLoading, setIsManualLoading] = useState(false);
+  const [isAutoLoading, setIsAutoLoading] = useState(false);
   const { toast } = useToast();
 
-   const form = useForm<{ claim: string }>({
+  useEffect(() => {
+    setAllClaims(initialClaims || []);
+  }, [initialClaims]);
+  
+  const form = useForm<{ claim: string }>({
     resolver: zodResolver(manualClaimSchema),
     defaultValues: {
       claim: "",
     },
   });
+
+  const handleRunAutoValidation = async () => {
+    if (!startupData) {
+      toast({
+        variant: "destructive",
+        title: "Missing Data",
+        description: "Startup data is not available to run claim validation.",
+      });
+      return;
+    }
+    setIsAutoLoading(true);
+    try {
+      const result = await validateClaims(startupData);
+      setAllClaims(result.claims);
+      setAnalysisState(prev => ({...prev, claimValidation: result.claims }));
+    } catch (error) {
+      toast({
+        variant: "destructive",
+        title: "Validation Failed",
+        description: `There was an error running automated claim validation. ${error instanceof Error ? error.message : ''}`,
+      });
+    } finally {
+      setIsAutoLoading(false);
+    }
+  };
 
   const handleManualSubmit = async (values: { claim: string }) => {
     setIsManualLoading(true);
@@ -89,7 +123,8 @@ export default function ClaimValidationCard({ claims: initialClaims }: ClaimVali
         <CardDescription>AI-powered fact-checking of key claims against public web data.</CardDescription>
       </CardHeader>
       <CardContent className="flex-1 space-y-4">
-        {allClaims && allClaims.length > 0 ? (
+        {isAutoLoading && <Skeleton className="h-48 w-full" />}
+        {!isAutoLoading && allClaims.length > 0 ? (
           <Accordion type="single" collapsible className="w-full" defaultValue="item-0">
             {allClaims.map((item, index) => (
               <AccordionItem value={`item-${index}`} key={index}>
@@ -123,9 +158,15 @@ export default function ClaimValidationCard({ claims: initialClaims }: ClaimVali
             ))}
           </Accordion>
         ) : (
-          <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
-            <p>Validated claims will appear here.</p>
-          </div>
+          !isAutoLoading && (
+            <div className="flex flex-1 flex-col items-center justify-center rounded-lg border border-dashed p-8 text-center">
+              <p className="text-sm text-muted-foreground mb-4">No claims validated yet. Run the automated check to get started.</p>
+              <Button onClick={handleRunAutoValidation} disabled={!startupData}>
+                <Wand2 className="mr-2 h-4 w-4" />
+                Run Automated Validation
+              </Button>
+            </div>
+          )
         )}
       </CardContent>
       <CardFooter className="border-t pt-6">
