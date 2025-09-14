@@ -30,13 +30,13 @@ const extractTextFromDocumentFlow = ai.defineFlow(
         {
           text: 'Extract all the text from the following document. If the document is an image or audio file with speech, transcribe the speech.',
         },
-        { media: doc.media! },
+        doc,
       ],
       output: {
         format: 'text',
       },
     });
 
-    return { text: output!.text! };
+    return { text: output?.text ?? '' };
   }
 );
