@@ -52,6 +52,12 @@ export const GenerateInvestorRecommendationsInputSchema = z.object({
 
 export type GenerateInvestorRecommendationsInput = z.infer<typeof GenerateInvestorRecommendationsInputSchema>;
 
+export const ExtractTextOutputSchema = z.object({
+  text: z.string().describe('The extracted text from the document.'),
+});
+export type ExtractTextOutput = z.infer<typeof ExtractTextOutputSchema>;
+
+
 export type AnalysisState = {
   dealNote: string | null;
   riskIndicators: RiskIndicator[] | null;

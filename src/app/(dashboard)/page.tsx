@@ -10,6 +10,7 @@ import RecommendationEngine from '@/components/dashboard/recommendation-engine';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
 import type { AnalysisState } from '@/lib/types';
+import type { IngestionInput } from '@/components/dashboard/data-ingestion-form';
 
 export default function DashboardPage() {
   const [analysisState, setAnalysisState] = useState<AnalysisState>({
@@ -25,12 +26,12 @@ export default function DashboardPage() {
 
   const { toast } = useToast();
 
-  const handleAnalysis = async (data: string) => {
+  const handleAnalysis = async (ingestionData: IngestionInput) => {
     setIsLoading({ ...isLoading, initialAnalysis: true });
     setAnalysisState({ dealNote: null, riskIndicators: null, benchmark: null, recommendation: null });
     
     try {
-      const { dealNote, riskIndicators } = await analyzeStartupData(data);
+      const { dealNote, riskIndicators } = await analyzeStartupData(ingestionData.text, ingestionData.files);
       setAnalysisState((prevState) => ({
         ...prevState,
         dealNote,

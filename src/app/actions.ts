@@ -13,13 +13,25 @@ import {
   generateInvestorRecommendations,
 } from '@/ai/flows/generate-investor-recommendations';
 import type { CompareStartupToPeersInput, GenerateInvestorRecommendationsInput } from '@/lib/types';
+import { extractTextFromDocument } from '@/ai/flows/extract-text-from-document';
+import { Document } from 'genkit';
 
 
-export async function analyzeStartupData(rawData: string) {
+export async function analyzeStartupData(text?: string, files?: { data: string; contentType: string }[]) {
   try {
+    let combinedData = text || '';
+
+    if (files && files.length > 0) {
+      const fileProcessingPromises = files.map(file => 
+        extractTextFromDocument(Document.fromData(file.data, file.contentType))
+      );
+      const extractedTexts = await Promise.all(fileProcessingPromises);
+      combinedData += '\n\n' + extractedTexts.map(t => t.text).join('\n\n');
+    }
+    
     const [dealNoteResult, riskIndicatorsResult] = await Promise.all([
-      generateAiDealNote({ startupData: rawData }),
-      flagPotentialRiskIndicators({ data: rawData }),
+      generateAiDealNote({ startupData: combinedData }),
+      flagPotentialRiskIndicators({ data: combinedData }),
     ]);
 
     return {
