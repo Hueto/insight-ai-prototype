@@ -14,30 +14,40 @@ export async function analyzeStartupData(text?: string, files?: { name: string; 
       dataParts.push(text);
     }
 
-    console.log("outside");
+    console.log("Analyzing startup data. Files provided:", files?.length || 0);
+
     if (files && files.length > 0) {
       // Process files sequentially to avoid overwhelming the server
       for (const file of files) {
         const dataUri = `data:${file.contentType};base64,${file.data}`;
-        console.log("Processing file with Data URI:", dataUri.substring(0, 100) + '...');
-        const extractedText = await extractTextFromDocument({ docDataUri: dataUri });
-        dataParts.push(extractedText.text);
+        console.log("Processing file:", file.name);
+        try {
+          const extractedText = await extractTextFromDocument({ docDataUri: dataUri });
+          dataParts.push(extractedText.text);
+          console.log("Successfully extracted text from:", file.name);
+        } catch (error) {
+          console.error(`Error extracting text from ${file.name}:`, error);
+          // Decide if you want to throw or continue
+          // For now, let's continue to process other files
+        }
       }
     }
 
     const combinedData = dataParts.join('\n\n').trim();
 
     if (!combinedData) {
+      console.log("No data to analyze after processing.");
       throw new Error("No data to analyze. Please provide text or upload a file.");
     }
     
-    console.log("Data being sent for analysis:\n---\n", combinedData, "\n---");
+    console.log("Combined data is ready for comprehensive analysis. Length:", combinedData.length);
 
     const analysisResult = await comprehensiveAnalysis({ startupData: combinedData });
+    console.log("Comprehensive analysis successful.");
 
     return analysisResult;
   } catch (error) {
-    console.error("Error analyzing startup data:", error);
+    console.error("Error in analyzeStartupData function:", error);
     throw new Error("Failed to analyze startup data.");
   }
 }
