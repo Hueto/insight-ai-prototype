@@ -8,6 +8,7 @@ import type { GenerateInvestorRecommendationsInput } from '@/lib/types';
 import { extractTextFromDocument } from '@/ai/flows/extract-text-from-document';
 
 export async function analyzeStartupData(text?: string, files?: { name: string; data: string; contentType: string }[]) {
+  console.log("Entering analyzeStartupData function.");
   try {
     const dataParts: string[] = [];
     if (text && text.trim()) {
@@ -27,8 +28,7 @@ export async function analyzeStartupData(text?: string, files?: { name: string; 
           console.log("Successfully extracted text from:", file.name);
         } catch (error) {
           console.error(`Error extracting text from ${file.name}:`, error);
-          // Decide if you want to throw or continue
-          // For now, let's continue to process other files
+          // Continue to process other files even if one fails
         }
       }
     }
@@ -41,6 +41,7 @@ export async function analyzeStartupData(text?: string, files?: { name: string; 
     }
     
     console.log("Combined data is ready for comprehensive analysis. Length:", combinedData.length);
+    console.log("Data Sent for Analysis:", combinedData);
 
     const analysisResult = await comprehensiveAnalysis({ startupData: combinedData });
     console.log("Comprehensive analysis successful.");
