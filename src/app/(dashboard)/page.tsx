@@ -50,7 +50,7 @@ export default function DashboardPage() {
             toast({
               variant: "destructive",
               title: `Failed to process ${file.name}`,
-              description: `Could not extract text from the file. It may be an unsupported format. Error: ${error instanceof Error ? error.message : String(error)}`,
+              description: `Could not extract text from the file. It may be an unsupported format or too large. Error: ${error instanceof Error ? error.message : String(error)}`,
             });
           }
         }
@@ -68,11 +68,8 @@ export default function DashboardPage() {
         return;
       }
       
-      // Extract URLs and crawl them
       try {
         const { urls } = await extractUrls({ text: combinedData });
-        // This is a placeholder for crawling. For a real implementation, you'd fetch
-        // each URL and add its content. We will simulate this by adding a note.
         if (urls.length > 0) {
             const crawledDataNote = `\n\n---
 [System Note]: The following URLs were found and would be crawled for additional context:
@@ -82,7 +79,6 @@ ${urls.join('\n')}
         }
       } catch (error) {
         console.error("Error extracting or crawling URLs:", error);
-        // We can continue without the crawled data
       }
 
       setAnalysisState((prevState) => ({
@@ -115,7 +111,7 @@ ${urls.join('\n')}
       toast({
         variant: "destructive",
         title: "Analysis Failed",
-        description: "There was an error processing your request. Please try again.",
+        description: `There was an error processing your request. Please try again. ${error instanceof Error ? error.message : String(error)}`,
       });
     } finally {
       setIsLoading(false);
@@ -139,11 +135,11 @@ ${urls.join('\n')}
           <div className="grid gap-8 lg:grid-cols-2">
             <div className="flex flex-col gap-8">
               <Skeleton className="h-96 w-full" />
+              <Skeleton className="h-[500px] w-full" />
               <Skeleton className="h-96 w-full" />
             </div>
             <div className="flex flex-col gap-8">
               <Skeleton className="h-96 w-full" />
-              <Skeleton className="h-[500px] w-full" />
               <Skeleton className="h-96 w-full" />
             </div>
           </div>
@@ -154,11 +150,11 @@ ${urls.join('\n')}
             <div className="flex flex-col gap-8">
               <DealNoteCard dealNote={analysisState.dealNote} />
               {analysisState.dealNote && <RecommendationEngine dealNote={analysisState.dealNote} />}
+              <ClaimValidationCard claims={analysisState.claimValidation} />
             </div>
             <div className="flex flex-col gap-8">
               <RiskIndicatorCard riskIndicators={analysisState.riskIndicators} />
               <PeerBenchmarkCard benchmark={analysisState.benchmark} startupData={analysisState.startupData} />
-              <ClaimValidationCard claims={analysisState.claimValidation} />
             </div>
           </div>
         )}

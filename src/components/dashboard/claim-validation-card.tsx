@@ -12,10 +12,9 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { CheckCircle, XCircle, AlertCircle, FileCheck, Send } from 'lucide-react';
+import { CheckCircle, XCircle, AlertCircle, FileCheck, Send, Quote } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import type { ValidatedClaim } from '@/lib/types';
-import { Separator } from '../ui/separator';
 
 interface ClaimValidationCardProps {
   claims: ValidatedClaim[] | null;
@@ -106,12 +105,17 @@ export default function ClaimValidationCard({ claims: initialClaims }: ClaimVali
                 <AccordionContent>
                   <Alert>
                     <AlertTitle>Reasoning</AlertTitle>
-                    <AlertDescription>
-                        <p className="mb-2">{item.reasoning}</p>
-                        <h3 className="font-semibold mt-4">Supporting Evidence</h3>
-                         <blockquote className="mt-2 border-l-2 pl-4 italic text-muted-foreground">
-                            "{item.evidence}"
-                        </blockquote>
+                    <AlertDescription className="space-y-4">
+                        <p>{item.reasoning}</p>
+                        <div>
+                          <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold">
+                            <Quote className="h-4 w-4" />
+                            Supporting Evidence
+                          </h3>
+                          <blockquote className="border-l-2 pl-4 italic text-muted-foreground">
+                            {item.evidence}
+                          </blockquote>
+                        </div>
                     </AlertDescription>
                   </Alert>
                 </AccordionContent>
@@ -124,7 +128,7 @@ export default function ClaimValidationCard({ claims: initialClaims }: ClaimVali
           </div>
         )}
       </CardContent>
-      <CardFooter>
+      <CardFooter className="border-t pt-6">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(handleManualSubmit)} className="w-full space-y-2">
              <FormField
@@ -135,7 +139,7 @@ export default function ClaimValidationCard({ claims: initialClaims }: ClaimVali
                   <FormControl>
                     <div className="relative">
                       <Input 
-                        placeholder="Validate a claim..." 
+                        placeholder="Validate a specific claim..." 
                         {...field} 
                         disabled={isManualLoading}
                         className="pr-12"
@@ -145,9 +149,9 @@ export default function ClaimValidationCard({ claims: initialClaims }: ClaimVali
                         size="icon"
                         className="absolute right-1 top-1/2 h-8 w-8 -translate-y-1/2"
                         disabled={isManualLoading || !field.value}
+                        aria-label="Validate Claim"
                       >
                         <Send className="h-4 w-4" />
-                        <span className="sr-only">Validate Claim</span>
                       </Button>
                     </div>
                   </FormControl>
