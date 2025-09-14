@@ -1,9 +1,10 @@
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { ShieldAlert } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import type { RiskIndicator } from '@/lib/types';
+import TiltCard from '../ui/tilt-card';
 
 interface RiskIndicatorCardProps {
   riskIndicators: RiskIndicator[] | null;
@@ -23,7 +24,7 @@ export default function RiskIndicatorCard({ riskIndicators }: RiskIndicatorCardP
   }
 
   return (
-    <Card className="relative overflow-hidden transition-all duration-300 hover:border-primary/20 hover:shadow-2xl hover:shadow-primary/10">
+    <TiltCard>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <ShieldAlert className="text-primary" />
@@ -66,6 +67,6 @@ export default function RiskIndicatorCard({ riskIndicators }: RiskIndicatorCardP
           </div>
         )}
       </CardContent>
-    </Card>
+    </TiltCard>
   );
 }

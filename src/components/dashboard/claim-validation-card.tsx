@@ -6,7 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { validateSingleClaimAction, validateClaims } from '@/app/actions';
 import { useAnalysis } from '@/context/analysis-context';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
+import { CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -17,6 +17,7 @@ import { CheckCircle, XCircle, AlertCircle, FileCheck, Send, Quote, Wand2 } from
 import { useToast } from '@/hooks/use-toast';
 import type { ValidatedClaim } from '@/lib/types';
 import { Skeleton } from '../ui/skeleton';
+import TiltCard from '../ui/tilt-card';
 
 interface ClaimValidationCardProps {
   claims: ValidatedClaim[] | null;
@@ -114,7 +115,7 @@ export default function ClaimValidationCard({ claims: initialClaims }: ClaimVali
   };
 
   return (
-    <Card className="flex flex-col relative overflow-hidden transition-all duration-300 hover:border-primary/20 hover:shadow-2xl hover:shadow-primary/10">
+    <TiltCard className="flex flex-col">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <FileCheck className="text-primary" />
@@ -202,6 +203,6 @@ export default function ClaimValidationCard({ claims: initialClaims }: ClaimVali
           </form>
         </Form>
       </CardFooter>
-    </Card>
+    </TiltCard>
   );
 }

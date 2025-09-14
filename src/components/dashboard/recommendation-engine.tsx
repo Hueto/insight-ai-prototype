@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { getRecommendation } from '@/app/actions';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel } from '@/components/ui/form';
 import { Slider } from '@/components/ui/slider';
@@ -15,6 +15,7 @@ import { useToast } from '@/hooks/use-toast';
 import { GenerateInvestorRecommendationsInputSchema, type GenerateInvestorRecommendationsInput } from '@/lib/types';
 import { useAnalysis } from '@/context/analysis-context';
 import { Badge } from '../ui/badge';
+import TiltCard from '../ui/tilt-card';
 
 interface RecommendationEngineProps {
   dealNote: string;
@@ -70,7 +71,7 @@ export default function RecommendationEngine({ dealNote }: RecommendationEngineP
   };
 
   return (
-    <Card className="relative overflow-hidden transition-all duration-300 hover:border-primary/20 hover:shadow-2xl hover:shadow-primary/10">
+    <TiltCard>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <BrainCircuit className="text-primary" />
@@ -109,7 +110,7 @@ export default function RecommendationEngine({ dealNote }: RecommendationEngineP
           </div>
         )}
       </CardContent>
-    </Card>
+    </TiltCard>
   );
 }
 

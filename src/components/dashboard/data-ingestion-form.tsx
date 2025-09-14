@@ -2,11 +2,12 @@
 
 import { useState, useRef } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
 import { Wand2, Paperclip, X } from 'lucide-react';
+import TiltCard from '../ui/tilt-card';
 
 export interface IngestionInput {
   text: string;
@@ -61,7 +62,7 @@ export default function DataIngestionForm({ onAnalyze, isLoading }: DataIngestio
   };
 
   return (
-    <Card className="relative overflow-hidden transition-all duration-300 hover:border-primary/20 hover:shadow-2xl hover:shadow-primary/10">
+    <TiltCard>
       <CardHeader>
         <CardTitle>1. Ingest Data</CardTitle>
         <CardDescription>
@@ -119,6 +120,6 @@ export default function DataIngestionForm({ onAnalyze, isLoading }: DataIngestio
           </Button>
         </form>
       </CardContent>
-    </Card>
+    </TiltCard>
   );
 }

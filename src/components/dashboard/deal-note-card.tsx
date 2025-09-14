@@ -1,5 +1,6 @@
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { FileText } from 'lucide-react';
+import TiltCard from '../ui/tilt-card';
 
 interface DealNoteCardProps {
   dealNote: string | null;
@@ -7,7 +8,7 @@ interface DealNoteCardProps {
 
 export default function DealNoteCard({ dealNote }: DealNoteCardProps) {
   return (
-    <Card className="relative overflow-hidden transition-all duration-300 hover:border-primary/20 hover:shadow-2xl hover:shadow-primary/10">
+    <TiltCard>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <FileText className="text-primary" />
@@ -20,6 +21,6 @@ export default function DealNoteCard({ dealNote }: DealNoteCardProps) {
           <p className="whitespace-pre-wrap font-body">{dealNote}</p>
         </div>
       </CardContent>
-    </Card>
+    </TiltCard>
   );
 }

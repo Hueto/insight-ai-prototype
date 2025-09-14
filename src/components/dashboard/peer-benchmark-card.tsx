@@ -5,13 +5,14 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { benchmarkAgainstCompetitorAction } from '@/app/actions';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
+import { CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { BarChart, Send } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import type { PeerBenchmark, Competitor } from '@/lib/types';
+import TiltCard from '../ui/tilt-card';
 
 interface PeerBenchmarkCardProps {
   benchmark: PeerBenchmark | null;
@@ -79,7 +80,7 @@ export default function PeerBenchmarkCard({ benchmark: initialBenchmark, startup
   const { introduction, competitors } = benchmark || {};
 
   return (
-    <Card className="flex flex-col relative overflow-hidden transition-all duration-300 hover:border-primary/20 hover:shadow-2xl hover:shadow-primary/10">
+    <TiltCard className="flex flex-col">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <BarChart className="text-primary" />
@@ -148,6 +149,6 @@ export default function PeerBenchmarkCard({ benchmark: initialBenchmark, startup
           </form>
         </Form>
       </CardFooter>
-    </Card>
+    </TiltCard>
   );
 }
