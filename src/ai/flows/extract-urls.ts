@@ -28,7 +28,7 @@ const prompt = ai.definePrompt({
     name: 'extractUrlsPrompt',
     input: { schema: ExtractUrlsInputSchema },
     output: { schema: ExtractUrlsOutputSchema },
-    prompt: `Extract all fully-qualified URLs from the following text.
+    prompt: `Extract all fully-qualified URLs from the following text. Each URL must be a complete and valid URI, including the scheme (e.g., "https://"). Do not extract partial URLs like "www.example.com".
 
 Text:
 {{{text}}}`
