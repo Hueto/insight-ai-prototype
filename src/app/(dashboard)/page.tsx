@@ -20,23 +20,24 @@ export default function DashboardPage() {
     recommendation: null,
   });
 
-  const [isLoading, setIsLoading] = useState({
-    initialAnalysis: false,
-  });
+  const [isLoading, setIsLoading] = useState(false);
 
   const { toast } = useToast();
 
   const handleAnalysis = async (ingestionData: IngestionInput) => {
-    setIsLoading({ ...isLoading, initialAnalysis: true });
+    setIsLoading(true);
     setAnalysisState({ dealNote: null, riskIndicators: null, benchmark: null, recommendation: null });
     
     try {
-      const { dealNote, riskIndicators } = await analyzeStartupData(ingestionData.text, ingestionData.files);
-      setAnalysisState((prevState) => ({
-        ...prevState,
-        dealNote,
-        riskIndicators,
-      }));
+      const analysisResult = await analyzeStartupData(ingestionData.text, ingestionData.files);
+      if (analysisResult) {
+        setAnalysisState((prevState) => ({
+          ...prevState,
+          dealNote: analysisResult.dealNote,
+          riskIndicators: analysisResult.riskIndicators,
+          benchmark: analysisResult.benchmarkingAnalysis,
+        }));
+      }
     } catch (error) {
       toast({
         variant: "destructive",
@@ -44,9 +45,11 @@ export default function DashboardPage() {
         description: "There was an error processing your request. Please try again.",
       });
     } finally {
-      setIsLoading({ ...isLoading, initialAnalysis: false });
+      setIsLoading(false);
     }
   };
+
+  const showResults = !isLoading && analysisState.dealNote;
 
   return (
     <main className="flex-1 overflow-auto p-4 md:p-8">
@@ -57,9 +60,9 @@ export default function DashboardPage() {
             Ingest startup data to generate deal notes, benchmarks, risk flags, and recommendations.
           </p>
         </div>
-        <DataIngestionForm onAnalyze={handleAnalysis} isLoading={isLoading.initialAnalysis} />
+        <DataIngestionForm onAnalyze={handleAnalysis} isLoading={isLoading} />
 
-        {isLoading.initialAnalysis && (
+        {isLoading && (
           <div className="grid gap-8 lg:grid-cols-2">
             <div className="flex flex-col gap-8">
               <Skeleton className="h-96 w-full" />
@@ -72,15 +75,15 @@ export default function DashboardPage() {
           </div>
         )}
 
-        {analysisState.dealNote && (
+        {showResults && (
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
             <div className="flex flex-col gap-8">
               <DealNoteCard dealNote={analysisState.dealNote} />
-              <RecommendationEngine dealNote={analysisState.dealNote} />
+              {analysisState.dealNote && <RecommendationEngine dealNote={analysisState.dealNote} />}
             </div>
             <div className="flex flex-col gap-8">
               <RiskIndicatorCard riskIndicators={analysisState.riskIndicators} />
-              <PeerBenchmarkCard />
+              <PeerBenchmarkCard benchmark={analysisState.benchmark} />
             </div>
           </div>
         )}

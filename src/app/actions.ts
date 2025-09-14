@@ -1,18 +1,10 @@
 "use server";
 
-import {
-  generateAiDealNote,
-} from '@/ai/flows/generate-ai-deal-note';
-import {
-  flagPotentialRiskIndicators,
-} from '@/ai/flows/flag-potential-risk-indicators';
-import {
-  compareStartupToPeers,
-} from '@/ai/flows/compare-startup-to-peers';
+import { comprehensiveAnalysis } from '@/ai/flows/comprehensive-analysis';
 import {
   generateInvestorRecommendations,
 } from '@/ai/flows/generate-investor-recommendations';
-import type { CompareStartupToPeersInput, GenerateInvestorRecommendationsInput } from '@/lib/types';
+import type { GenerateInvestorRecommendationsInput } from '@/lib/types';
 import { extractTextFromDocument } from '@/ai/flows/extract-text-from-document';
 
 export async function analyzeStartupData(text?: string, files?: { name: string; data: string; contentType: string }[]) {
@@ -34,36 +26,16 @@ export async function analyzeStartupData(text?: string, files?: { name: string; 
     const combinedData = dataParts.join('\n\n').trim();
 
     if (!combinedData) {
-        // If there's no data to analyze, return early.
-        return {
-            dealNote: null,
-            riskIndicators: null,
-        };
+      return null;
     }
     
-    const [dealNoteResult, riskIndicatorsResult] = await Promise.all([
-      generateAiDealNote({ startupData: combinedData }),
-      flagPotentialRiskIndicators({ data: combinedData }),
-    ]);
+    const analysisResult = await comprehensiveAnalysis({ startupData: combinedData });
 
-    return {
-      dealNote: dealNoteResult.dealNote,
-      riskIndicators: riskIndicatorsResult.riskIndicators,
-    };
+    return analysisResult;
   } catch (error) {
     console.error("Error analyzing startup data:", error);
     throw new Error("Failed to analyze startup data.");
   }
-}
-
-export async function getPeerBenchmark(input: CompareStartupToPeersInput) {
-    try {
-        const result = await compareStartupToPeers(input);
-        return result;
-    } catch (error) {
-        console.error("Error getting peer benchmark:", error);
-        throw new Error("Failed to get peer benchmark.");
-    }
 }
 
 export async function getRecommendation(input: GenerateInvestorRecommendationsInput) {

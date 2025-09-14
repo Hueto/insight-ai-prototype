@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-const RiskIndicatorSchema = z.object({
+export const RiskIndicatorSchema = z.object({
   indicator: z.string().describe('The specific risk indicator identified.'),
   confidenceScore: z
     .number()
@@ -16,15 +16,17 @@ const RiskIndicatorSchema = z.object({
 
 export type RiskIndicator = z.infer<typeof RiskIndicatorSchema>;
 
-export const CompareStartupToPeersInputSchema = z.object({
-  companyDescription: z
-    .string()
-    .describe('A description of the startup to be benchmarked.'),
-  sector: z.string().describe('The sector of the startup.'),
-  financialData: z.string().describe('Financial data of the startup.'),
-  tractionData: z.string().describe('Traction data of the startup.'),
+const CompetitorSchema = z.object({
+  name: z.string().describe("The name of the competitor."),
+  analysis: z.string().describe("A blunt, critical analysis comparing the startup to this competitor on key metrics."),
 });
-export type CompareStartupToPeersInput = z.infer<typeof CompareStartupToPeersInputSchema>;
+
+export const PeerBenchmarkSchema = z.object({
+  introduction: z.string().describe("A brief, to-the-point introduction to the competitive landscape."),
+  competitors: z.array(CompetitorSchema).describe("An array containing the top 5 competitors and their analysis.")
+});
+export type PeerBenchmark = z.infer<typeof PeerBenchmarkSchema>;
+
 
 export const GenerateInvestorRecommendationsInputSchema = z.object({
   teamWeight: z
@@ -67,6 +69,6 @@ export type ExtractTextOutput = z.infer<typeof ExtractTextOutputSchema>;
 export type AnalysisState = {
   dealNote: string | null;
   riskIndicators: RiskIndicator[] | null;
-  benchmark: string | null;
+  benchmark: PeerBenchmark | null;
   recommendation: { recommendation: string; reasoning: string } | null;
 };
