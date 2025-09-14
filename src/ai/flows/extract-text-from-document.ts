@@ -9,6 +9,7 @@
  */
 
 import { ai } from '@/ai/genkit';
+import { z } from 'zod';
 import {
   ExtractTextFromDocumentInputSchema,
   ExtractTextOutputSchema,
@@ -27,7 +28,8 @@ const prompt = ai.definePrompt({
     name: 'extractTextPrompt',
     input: { schema: ExtractTextFromDocumentInputSchema },
     output: { schema: ExtractTextOutputSchema },
-    prompt: `Extract all the text from the following document. If the document is an image or audio file with speech, transcribe the speech.
+    prompt: `You are a text extraction service. Your job is to extract all text from the given file. 
+This could be a PDF, a Word document, a presentation, or an image. If the file is an audio or video file, transcribe the speech.
 
 Document:
 {{media url=docDataUri}}
