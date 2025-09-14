@@ -5,14 +5,14 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { validateSingleClaimAction } from '@/app/actions';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Form, FormControl, FormField, FormItem, FormLabel } from '@/components/ui/form';
-import { Textarea } from '@/components/ui/textarea';
-import { CheckCircle, XCircle, AlertCircle, FileCheck, Wand2 } from 'lucide-react';
+import { Form, FormControl, FormField, FormItem } from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { CheckCircle, XCircle, AlertCircle, FileCheck, Send } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import type { ValidatedClaim } from '@/lib/types';
 import { Separator } from '../ui/separator';
@@ -80,9 +80,8 @@ export default function ClaimValidationCard({ claims: initialClaims }: ClaimVali
     }
   };
 
-
   return (
-    <Card>
+    <Card className="flex flex-col">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <FileCheck className="text-primary" />
@@ -90,33 +89,7 @@ export default function ClaimValidationCard({ claims: initialClaims }: ClaimVali
         </CardTitle>
         <CardDescription>AI-powered fact-checking of key claims against public web data.</CardDescription>
       </CardHeader>
-      <CardContent>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(handleManualSubmit)} className="space-y-4">
-             <FormField
-              control={form.control}
-              name="claim"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>On-Demand Fact-Check</FormLabel>
-                  <FormControl>
-                    <Textarea
-                      placeholder="Enter a specific claim to validate, e.g., 'Our revenue grew 300% last quarter.'"
-                      {...field}
-                      disabled={isManualLoading}
-                    />
-                  </FormControl>
-                </FormItem>
-              )}
-            />
-            <Button type="submit" disabled={isManualLoading}>
-               {isManualLoading ? 'Validating...' : <><Wand2 className="mr-2 h-4 w-4" /> Validate Claim</>}
-            </Button>
-          </form>
-        </Form>
-
-        <Separator className="my-6" />
-
+      <CardContent className="flex-1 space-y-4">
         {allClaims && allClaims.length > 0 ? (
           <Accordion type="single" collapsible className="w-full" defaultValue="item-0">
             {allClaims.map((item, index) => (
@@ -146,11 +119,44 @@ export default function ClaimValidationCard({ claims: initialClaims }: ClaimVali
             ))}
           </Accordion>
         ) : (
-          <div className="flex items-center justify-center p-8 text-center text-sm text-muted-foreground">
-            <p>No claims were validated.</p>
+          <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
+            <p>Validated claims will appear here.</p>
           </div>
         )}
       </CardContent>
+      <CardFooter>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(handleManualSubmit)} className="w-full space-y-2">
+             <FormField
+              control={form.control}
+              name="claim"
+              render={({ field }) => (
+                <FormItem>
+                  <FormControl>
+                    <div className="relative">
+                      <Input 
+                        placeholder="Validate a claim..." 
+                        {...field} 
+                        disabled={isManualLoading}
+                        className="pr-12"
+                      />
+                      <Button 
+                        type="submit" 
+                        size="icon"
+                        className="absolute right-1 top-1/2 h-8 w-8 -translate-y-1/2"
+                        disabled={isManualLoading || !field.value}
+                      >
+                        <Send className="h-4 w-4" />
+                        <span className="sr-only">Validate Claim</span>
+                      </Button>
+                    </div>
+                  </FormControl>
+                </FormItem>
+              )}
+            />
+          </form>
+        </Form>
+      </CardFooter>
     </Card>
   );
 }
