@@ -17,6 +17,7 @@ import type { IngestionInput } from '@/components/dashboard/data-ingestion-form'
 
 export default function DashboardPage() {
   const [analysisState, setAnalysisState] = useState<AnalysisState>({
+    startupData: null,
     dealNote: null,
     riskIndicators: null,
     benchmark: null,
@@ -30,7 +31,7 @@ export default function DashboardPage() {
 
   const handleAnalysis = async (ingestionData: IngestionInput) => {
     setIsLoading(true);
-    setAnalysisState({ dealNote: null, riskIndicators: null, benchmark: null, recommendation: null, claimValidation: null });
+    setAnalysisState({ startupData: null, dealNote: null, riskIndicators: null, benchmark: null, recommendation: null, claimValidation: null });
     
     try {
       const dataParts: string[] = [];
@@ -49,7 +50,7 @@ export default function DashboardPage() {
             toast({
               variant: "destructive",
               title: `Failed to process ${file.name}`,
-              description: "Could not extract text from the file. Please check the console.",
+              description: `Could not extract text from the file. It may be an unsupported format. Error: ${error instanceof Error ? error.message : String(error)}`,
             });
           }
         }
@@ -84,6 +85,10 @@ ${urls.join('\n')}
         // We can continue without the crawled data
       }
 
+      setAnalysisState((prevState) => ({
+        ...prevState,
+        startupData: combinedData,
+      }));
 
       const [analysisResult, validationResult] = await Promise.all([
         analyzeStartupData(combinedData),
@@ -138,8 +143,8 @@ ${urls.join('\n')}
             </div>
             <div className="flex flex-col gap-8">
               <Skeleton className="h-96 w-full" />
-              <Skeleton className="h-96 w-full" />
               <Skeleton className="h-[500px] w-full" />
+              <Skeleton className="h-96 w-full" />
             </div>
           </div>
         )}
@@ -152,7 +157,7 @@ ${urls.join('\n')}
             </div>
             <div className="flex flex-col gap-8">
               <RiskIndicatorCard riskIndicators={analysisState.riskIndicators} />
-              <PeerBenchmarkCard benchmark={analysisState.benchmark} />
+              <PeerBenchmarkCard benchmark={analysisState.benchmark} startupData={analysisState.startupData} />
               <ClaimValidationCard claims={analysisState.claimValidation} />
             </div>
           </div>

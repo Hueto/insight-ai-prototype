@@ -1,3 +1,4 @@
+'use server';
 import { config } from 'dotenv';
 config();
 
@@ -7,3 +8,4 @@ import '@/ai/flows/extract-text-from-document.ts';
 import '@/ai/flows/extract-and-validate-claims.ts';
 import '@/ai/flows/extract-urls.ts';
 import '@/ai/flows/validate-single-claim.ts';
+import '@/ai/flows/benchmark-against-competitor.ts';

@@ -1,4 +1,4 @@
-"use server";
+'use server';
 
 import { comprehensiveAnalysis } from '@/ai/flows/comprehensive-analysis';
 import {
@@ -7,6 +7,7 @@ import {
 import type { GenerateInvestorRecommendationsInput } from '@/lib/types';
 import { extractAndValidateClaims } from '@/ai/flows/extract-and-validate-claims';
 import { validateSingleClaim } from '@/ai/flows/validate-single-claim';
+import { benchmarkAgainstCompetitor } from '@/ai/flows/benchmark-against-competitor';
 
 
 export async function analyzeStartupData(startupData: string) {
@@ -55,5 +56,21 @@ export async function validateSingleClaimAction(claim: string) {
     } catch (error) {
         console.error("Error in validateSingleClaimAction function:", error);
         throw new Error("Failed to validate the claim.");
+    }
+}
+
+export async function benchmarkAgainstCompetitorAction(startupData: string, competitorName: string) {
+    try {
+        if (!startupData || !startupData.trim()) {
+            throw new Error("No startup data provided for benchmarking.");
+        }
+        if (!competitorName || !competitorName.trim()) {
+            throw new Error("No competitor name provided for benchmarking.");
+        }
+        const result = await benchmarkAgainstCompetitor({ startupData, competitorName });
+        return result;
+    } catch (error) {
+        console.error("Error in benchmarkAgainstCompetitorAction function:", error);
+        throw new Error("Failed to benchmark against the competitor.");
     }
 }

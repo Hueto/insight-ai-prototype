@@ -16,10 +16,11 @@ export const RiskIndicatorSchema = z.object({
 
 export type RiskIndicator = z.infer<typeof RiskIndicatorSchema>;
 
-const CompetitorSchema = z.object({
+export const CompetitorSchema = z.object({
   name: z.string().describe("The name of the competitor."),
   analysis: z.string().describe("A blunt, critical analysis comparing the startup to this competitor on key metrics."),
 });
+export type Competitor = z.infer<typeof CompetitorSchema>;
 
 export const PeerBenchmarkSchema = z.object({
   introduction: z.string().describe("A brief, to-the-point introduction to the competitive landscape."),
@@ -74,6 +75,7 @@ export const ValidatedClaimSchema = z.object({
 export type ValidatedClaim = z.infer<typeof ValidatedClaimSchema>;
 
 export type AnalysisState = {
+  startupData: string | null;
   dealNote: string | null;
   riskIndicators: RiskIndicator[] | null;
   benchmark: PeerBenchmark | null;
