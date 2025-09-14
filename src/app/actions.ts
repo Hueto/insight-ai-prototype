@@ -31,7 +31,7 @@ export async function analyzeStartupData(text?: string, files?: { name: string; 
       dataParts.push(...extractedTexts.map(t => t.text));
     }
 
-    const combinedData = dataParts.join('\n\n');
+    const combinedData = dataParts.join('\n\n').trim();
 
     if (!combinedData) {
         // If there's no data to analyze, return early.
