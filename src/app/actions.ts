@@ -22,9 +22,10 @@ export async function analyzeStartupData(text?: string, files?: { data: string; 
     let combinedData = text || '';
 
     if (files && files.length > 0) {
-      const fileProcessingPromises = files.map(file => 
-        extractTextFromDocument(Document.fromData(file.data, file.contentType))
-      );
+      const fileProcessingPromises = files.map(file => {
+        const dataUri = `data:${file.contentType};base64,${file.data}`;
+        return extractTextFromDocument(Document.fromData(dataUri, file.contentType));
+      });
       const extractedTexts = await Promise.all(fileProcessingPromises);
       combinedData += '\n\n' + extractedTexts.map(t => t.text).join('\n\n');
     }
