@@ -29,6 +29,8 @@ export async function analyzeStartupData(text?: string, files?: { name: string; 
       throw new Error("No data to analyze. Please provide text or upload a file.");
     }
     
+    console.log("Data being sent for analysis:\n---\n", combinedData, "\n---");
+
     const analysisResult = await comprehensiveAnalysis({ startupData: combinedData });
 
     return analysisResult;
