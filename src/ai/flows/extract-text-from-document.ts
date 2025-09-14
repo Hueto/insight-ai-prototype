@@ -28,8 +28,10 @@ const prompt = ai.definePrompt({
     name: 'extractTextPrompt',
     input: { schema: ExtractTextFromDocumentInputSchema },
     output: { schema: ExtractTextOutputSchema },
-    prompt: `You are a text extraction service. Your job is to extract all text from the given file. 
+    prompt: `You are a powerful text extraction service. Your job is to extract all text from the given file.
 This could be a PDF, a Word document, a presentation, or an image. If the file is an audio or video file, transcribe the speech.
+
+If you encounter a file format you do not natively support, analyze its raw data structure to extract the text content. For example, a .docx file is a zip archive containing XML files; extract the text from the relevant XML parts.
 
 Document:
 {{media url=docDataUri}}
