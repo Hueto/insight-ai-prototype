@@ -44,6 +44,7 @@ const extractTextFromDocumentFlow = ai.defineFlow(
     outputSchema: ExtractTextOutputSchema,
   },
   async (input) => {
+    console.log('extractTextFromDocumentFlow received input:', input.docDataUri.substring(0, 100) + '...');
     const { output } = await prompt(input);
     return output!;
   }

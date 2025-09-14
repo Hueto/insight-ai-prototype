@@ -17,6 +17,7 @@ export async function analyzeStartupData(text?: string, files?: { name: string; 
     if (files && files.length > 0) {
       const fileProcessingPromises = files.map(file => {
         const dataUri = `data:${file.contentType};base64,${file.data}`;
+        console.log("Processing file with Data URI:", dataUri.substring(0, 100) + '...');
         return extractTextFromDocument({ docDataUri: dataUri });
       });
       const extractedTexts = await Promise.all(fileProcessingPromises);
