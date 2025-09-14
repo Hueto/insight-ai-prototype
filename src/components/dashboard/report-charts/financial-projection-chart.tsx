@@ -1,6 +1,6 @@
 'use client';
 
-import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis, ComposedChart } from 'recharts';
+import { Bar, CartesianGrid, Legend, Line, ComposedChart, Tooltip, XAxis, YAxis } from 'recharts';
 import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
 import type { FinancialProjection } from '@/lib/types';
 
@@ -46,8 +46,8 @@ export default function FinancialProjectionChart({ projections }: FinancialProje
            />
           <Tooltip content={<ChartTooltipContent formatter={(value) => value.toLocaleString('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 0, maximumFractionDigits: 0 })} />} />
           <Legend />
-          <Bar dataKey="revenue" fill={chartConfig.revenue.color} radius={4} />
-          <Line type="monotone" dataKey="profit" stroke={chartConfig.profit.color} strokeWidth={2} dot={false} />
+          <Bar dataKey="revenue" fill="var(--color-revenue)" radius={4} />
+          <Line type="monotone" dataKey="profit" stroke="var(--color-profit)" strokeWidth={2} dot={false} />
         </ComposedChart>
       </ChartContainer>
     </div>

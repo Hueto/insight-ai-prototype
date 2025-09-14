@@ -1,6 +1,6 @@
 'use client';
 
-import { Area, AreaChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Area, AreaChart, CartesianGrid, Tooltip, XAxis, YAxis } from 'recharts';
 import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
 import type { MarketProjection } from '@/lib/types';
 
@@ -43,14 +43,14 @@ export default function MarketProjectionChart({ projections }: MarketProjectionC
           <Tooltip content={<ChartTooltipContent formatter={(value) => `$${value} Billion`} />} />
           <defs>
             <linearGradient id="fillMarket" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor={chartConfig.marketSize.color} stopOpacity={0.8} />
-              <stop offset="95%" stopColor={chartConfig.marketSize.color} stopOpacity={0.1} />
+              <stop offset="5%" stopColor="var(--color-marketSize)" stopOpacity={0.8} />
+              <stop offset="95%" stopColor="var(--color-marketSize)" stopOpacity={0.1} />
             </linearGradient>
           </defs>
           <Area
             type="monotone"
             dataKey="marketSize"
-            stroke={chartConfig.marketSize.color}
+            stroke="var(--color-marketSize)"
             fillOpacity={1}
             fill="url(#fillMarket)"
             strokeWidth={2}
