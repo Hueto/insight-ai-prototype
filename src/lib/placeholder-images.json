@@ -1,3 +1,16 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "logo",
+      "description": "InsightAI logo",
+      "imageUrl": "https://picsum.photos/seed/logo/100/100",
+      "imageHint": "abstract geometric"
+    },
+    {
+      "id": "user-avatar",
+      "description": "User avatar",
+      "imageUrl": "https://picsum.photos/seed/avatar/100/100",
+      "imageHint": "person portrait"
+    }
+  ]
 }
