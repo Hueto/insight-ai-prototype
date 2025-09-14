@@ -13,6 +13,7 @@ import { BrainCircuit, Lightbulb, Users, Wallet, TrendingUp, Wand2 } from 'lucid
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
 import { GenerateInvestorRecommendationsInputSchema, type GenerateInvestorRecommendationsInput } from '@/lib/types';
+import { useAnalysis } from '@/context/analysis-context';
 
 interface RecommendationEngineProps {
   dealNote: string;
@@ -20,7 +21,7 @@ interface RecommendationEngineProps {
 
 export default function RecommendationEngine({ dealNote }: RecommendationEngineProps) {
   const [isLoading, setIsLoading] = useState(false);
-  const [recommendation, setRecommendation] = useState<{ recommendation: string; reasoning: string } | null>(null);
+  const { analysisState, setAnalysisState } = useAnalysis();
   const { toast } = useToast();
 
   const form = useForm<Omit<GenerateInvestorRecommendationsInput, 'dealNotes'>>({
@@ -35,10 +36,10 @@ export default function RecommendationEngine({ dealNote }: RecommendationEngineP
 
   async function onSubmit(values: Omit<GenerateInvestorRecommendationsInput, 'dealNotes'>) {
     setIsLoading(true);
-    setRecommendation(null);
+     setAnalysisState(prev => ({...prev, recommendation: null}));
     try {
       const result = await getRecommendation({ ...values, dealNotes: dealNote });
-      setRecommendation(result);
+      setAnalysisState(prev => ({...prev, recommendation: {...result, weights: values}}));
     } catch (error) {
       toast({
         variant: "destructive",
@@ -50,7 +51,7 @@ export default function RecommendationEngine({ dealNote }: RecommendationEngineP
     }
   }
 
-  const weights = form.watch();
+  const recommendation = analysisState.recommendation;
 
   return (
     <Card>

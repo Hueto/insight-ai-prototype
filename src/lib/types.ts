@@ -79,6 +79,10 @@ export type AnalysisState = {
   dealNote: string | null;
   riskIndicators: RiskIndicator[] | null;
   benchmark: PeerBenchmark | null;
-  recommendation: { recommendation: string; reasoning: string } | null;
+  recommendation: {
+    recommendation: string;
+    reasoning: string;
+    weights?: Omit<GenerateInvestorRecommendationsInput, 'dealNotes'>;
+  } | null;
   claimValidation: ValidatedClaim[] | null;
 };

@@ -12,27 +12,25 @@ import RecommendationEngine from '@/components/dashboard/recommendation-engine';
 import ClaimValidationCard from '@/components/dashboard/claim-validation-card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
-import type { AnalysisState } from '@/lib/types';
+import { useAnalysis } from '@/context/analysis-context';
 import type { IngestionInput } from '@/components/dashboard/data-ingestion-form';
 
 export default function DashboardPage() {
-  const [analysisState, setAnalysisState] = useState<AnalysisState>({
-    startupData: null,
-    dealNote: null,
-    riskIndicators: null,
-    benchmark: null,
-    recommendation: null,
-    claimValidation: null,
-  });
-
+  const { analysisState, setAnalysisState } = useAnalysis();
   const [isLoading, setIsLoading] = useState(false);
-
   const { toast } = useToast();
 
   const handleAnalysis = async (ingestionData: IngestionInput) => {
     setIsLoading(true);
-    setAnalysisState({ startupData: null, dealNote: null, riskIndicators: null, benchmark: null, recommendation: null, claimValidation: null });
-    
+    setAnalysisState({
+      startupData: null,
+      dealNote: null,
+      riskIndicators: null,
+      benchmark: null,
+      recommendation: null,
+      claimValidation: null,
+    });
+
     try {
       const dataParts: string[] = [];
       if (ingestionData.text && ingestionData.text.trim()) {
@@ -48,37 +46,39 @@ export default function DashboardPage() {
           } catch (error) {
             console.error(`Error extracting text from ${file.name}:`, error);
             toast({
-              variant: "destructive",
+              variant: 'destructive',
               title: `Failed to process ${file.name}`,
-              description: `Could not extract text from the file. It may be an unsupported format or too large. Error: ${error instanceof Error ? error.message : String(error)}`,
+              description: `Could not extract text from the file. It may be an unsupported format or too large. Error: ${
+                error instanceof Error ? error.message : String(error)
+              }`,
             });
           }
         }
       }
-      
+
       let combinedData = dataParts.join('\n\n').trim();
 
       if (!combinedData) {
         toast({
-          variant: "destructive",
-          title: "No data to analyze",
-          description: "Please provide text or upload a file.",
+          variant: 'destructive',
+          title: 'No data to analyze',
+          description: 'Please provide text or upload a file.',
         });
         setIsLoading(false);
         return;
       }
-      
+
       try {
         const { urls } = await extractUrls({ text: combinedData });
         if (urls.length > 0) {
-            const crawledDataNote = `\n\n---
+          const crawledDataNote = `\n\n---
 [System Note]: The following URLs were found and would be crawled for additional context:
 ${urls.join('\n')}
 ---`;
-            combinedData += crawledDataNote;
+          combinedData += crawledDataNote;
         }
       } catch (error) {
-        console.error("Error extracting or crawling URLs:", error);
+        console.error('Error extracting or crawling URLs:', error);
       }
 
       setAnalysisState((prevState) => ({
@@ -88,9 +88,9 @@ ${urls.join('\n')}
 
       const [analysisResult, validationResult] = await Promise.all([
         analyzeStartupData(combinedData),
-        validateClaims(combinedData)
+        validateClaims(combinedData),
       ]);
-      
+
       if (analysisResult) {
         setAnalysisState((prevState) => ({
           ...prevState,
@@ -101,17 +101,18 @@ ${urls.join('\n')}
       }
 
       if (validationResult) {
-         setAnalysisState((prevState) => ({
+        setAnalysisState((prevState) => ({
           ...prevState,
-          claimValidation: validationResult.claims
+          claimValidation: validationResult.claims,
         }));
       }
-
     } catch (error) {
       toast({
-        variant: "destructive",
-        title: "Analysis Failed",
-        description: `There was an error processing your request. Please try again. ${error instanceof Error ? error.message : String(error)}`,
+        variant: 'destructive',
+        title: 'Analysis Failed',
+        description: `There was an error processing your request. Please try again. ${
+          error instanceof Error ? error.message : String(error)
+        }`,
       });
     } finally {
       setIsLoading(false);
@@ -149,12 +150,17 @@ ${urls.join('\n')}
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
             <div className="flex flex-col gap-8">
               <DealNoteCard dealNote={analysisState.dealNote} />
-              {analysisState.dealNote && <RecommendationEngine dealNote={analysisState.dealNote} />}
+              {analysisState.dealNote && (
+                <RecommendationEngine dealNote={analysisState.dealNote} />
+              )}
               <ClaimValidationCard claims={analysisState.claimValidation} />
             </div>
             <div className="flex flex-col gap-8">
               <RiskIndicatorCard riskIndicators={analysisState.riskIndicators} />
-              <PeerBenchmarkCard benchmark={analysisState.benchmark} startupData={analysisState.startupData} />
+              <PeerBenchmarkCard
+                benchmark={analysisState.benchmark}
+                startupData={analysisState.startupData}
+              />
             </div>
           </div>
         )}
