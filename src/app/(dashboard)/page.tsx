@@ -1,13 +1,15 @@
 'use client';
 
 import { useState } from 'react';
-import { analyzeStartupData } from '@/app/actions';
+import { analyzeStartupData, validateClaims } from '@/app/actions';
 import { extractTextFromDocument } from '@/ai/flows/extract-text-from-document';
+import { extractUrls } from '@/ai/flows/extract-urls';
 import DataIngestionForm from '@/components/dashboard/data-ingestion-form';
 import DealNoteCard from '@/components/dashboard/deal-note-card';
 import RiskIndicatorCard from '@/components/dashboard/risk-indicator-card';
 import PeerBenchmarkCard from '@/components/dashboard/peer-benchmark-card';
 import RecommendationEngine from '@/components/dashboard/recommendation-engine';
+import ClaimValidationCard from '@/components/dashboard/claim-validation-card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
 import type { AnalysisState } from '@/lib/types';
@@ -19,6 +21,7 @@ export default function DashboardPage() {
     riskIndicators: null,
     benchmark: null,
     recommendation: null,
+    claimValidation: null,
   });
 
   const [isLoading, setIsLoading] = useState(false);
@@ -27,9 +30,8 @@ export default function DashboardPage() {
 
   const handleAnalysis = async (ingestionData: IngestionInput) => {
     setIsLoading(true);
-    console.log("Analysis triggered with data:", ingestionData);
-    setAnalysisState({ dealNote: null, riskIndicators: null, benchmark: null, recommendation: null });
-    console.log("After setting analysis State");
+    setAnalysisState({ dealNote: null, riskIndicators: null, benchmark: null, recommendation: null, claimValidation: null });
+    
     try {
       const dataParts: string[] = [];
       if (ingestionData.text && ingestionData.text.trim()) {
@@ -40,10 +42,8 @@ export default function DashboardPage() {
         for (const file of ingestionData.files) {
           const dataUri = `data:${file.type};base64,${file.data}`;
           try {
-            console.log("Extracting text from:", file.name);
             const extracted = await extractTextFromDocument({ docDataUri: dataUri });
             dataParts.push(extracted.text);
-            console.log("Successfully extracted text from:", file.name);
           } catch (error) {
             console.error(`Error extracting text from ${file.name}:`, error);
             toast({
@@ -55,7 +55,7 @@ export default function DashboardPage() {
         }
       }
       
-      const combinedData = dataParts.join('\n\n').trim();
+      let combinedData = dataParts.join('\n\n').trim();
 
       if (!combinedData) {
         toast({
@@ -66,8 +66,30 @@ export default function DashboardPage() {
         setIsLoading(false);
         return;
       }
+      
+      // Extract URLs and crawl them
+      try {
+        const { urls } = await extractUrls({ text: combinedData });
+        // This is a placeholder for crawling. For a real implementation, you'd fetch
+        // each URL and add its content. We will simulate this by adding a note.
+        if (urls.length > 0) {
+            const crawledDataNote = `\n\n---
+[System Note]: The following URLs were found and would be crawled for additional context:
+${urls.join('\n')}
+---`;
+            combinedData += crawledDataNote;
+        }
+      } catch (error) {
+        console.error("Error extracting or crawling URLs:", error);
+        // We can continue without the crawled data
+      }
 
-      const analysisResult = await analyzeStartupData(combinedData);
+
+      const [analysisResult, validationResult] = await Promise.all([
+        analyzeStartupData(combinedData),
+        validateClaims(combinedData)
+      ]);
+      
       if (analysisResult) {
         setAnalysisState((prevState) => ({
           ...prevState,
@@ -76,6 +98,14 @@ export default function DashboardPage() {
           benchmark: analysisResult.benchmarkingAnalysis,
         }));
       }
+
+      if (validationResult) {
+         setAnalysisState((prevState) => ({
+          ...prevState,
+          claimValidation: validationResult.claims
+        }));
+      }
+
     } catch (error) {
       toast({
         variant: "destructive",
@@ -87,7 +117,7 @@ export default function DashboardPage() {
     }
   };
 
-  const showResults = !isLoading && analysisState.dealNote;
+  const showResults = !isLoading && (analysisState.dealNote || analysisState.claimValidation);
 
   return (
     <main className="flex-1 overflow-auto p-4 md:p-8">
@@ -109,6 +139,7 @@ export default function DashboardPage() {
             <div className="flex flex-col gap-8">
               <Skeleton className="h-96 w-full" />
               <Skeleton className="h-96 w-full" />
+              <Skeleton className="h-[500px] w-full" />
             </div>
           </div>
         )}
@@ -122,6 +153,7 @@ export default function DashboardPage() {
             <div className="flex flex-col gap-8">
               <RiskIndicatorCard riskIndicators={analysisState.riskIndicators} />
               <PeerBenchmarkCard benchmark={analysisState.benchmark} />
+              <ClaimValidationCard claims={analysisState.claimValidation} />
             </div>
           </div>
         )}

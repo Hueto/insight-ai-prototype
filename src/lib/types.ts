@@ -65,10 +65,18 @@ export const ExtractTextOutputSchema = z.object({
 });
 export type ExtractTextOutput = z.infer<typeof ExtractTextOutputSchema>;
 
+export const ValidatedClaimSchema = z.object({
+  claim: z.string().describe('The specific claim being validated.'),
+  evidence: z.string().describe('The evidence found from the web search.'),
+  validation: z.enum(['Verified', 'Contradicted', 'Inconclusive']).describe('The result of the validation.'),
+  reasoning: z.string().describe('Brief reasoning for the validation result.')
+});
+export type ValidatedClaim = z.infer<typeof ValidatedClaimSchema>;
 
 export type AnalysisState = {
   dealNote: string | null;
   riskIndicators: RiskIndicator[] | null;
   benchmark: PeerBenchmark | null;
   recommendation: { recommendation: string; reasoning: string } | null;
+  claimValidation: ValidatedClaim[] | null;
 };
