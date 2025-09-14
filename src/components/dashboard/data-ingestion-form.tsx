@@ -10,7 +10,7 @@ import { Wand2, Paperclip, X } from 'lucide-react';
 
 export interface IngestionInput {
   text: string;
-  files: { name: string; data: string; contentType: string }[];
+  files: { name: string; data: string; type: string }[];
 }
 
 interface DataIngestionFormProps {
@@ -40,11 +40,11 @@ export default function DataIngestionForm({ onAnalyze, isLoading }: DataIngestio
     e.preventDefault();
     if (text.trim() || files.length > 0) {
        const fileDataPromises = files.map(file => {
-        return new Promise<{ name: string; data: string; contentType: string }>((resolve, reject) => {
+        return new Promise<{ name: string; data: string; type: string }>((resolve, reject) => {
           const reader = new FileReader();
           reader.onload = (event) => {
             const base64Data = (event.target?.result as string).split(',')[1];
-            resolve({ name: file.name, data: base64Data, contentType: file.type });
+            resolve({ name: file.name, data: base64Data, type: file.type });
           };
           reader.onerror = (error) => reject(error);
           reader.readAsDataURL(file);

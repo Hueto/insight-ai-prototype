@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { analyzeStartupData } from '@/app/actions';
+import { extractTextFromDocument } from '@/ai/flows/extract-text-from-document';
 import DataIngestionForm from '@/components/dashboard/data-ingestion-form';
 import DealNoteCard from '@/components/dashboard/deal-note-card';
 import RiskIndicatorCard from '@/components/dashboard/risk-indicator-card';
@@ -30,7 +31,43 @@ export default function DashboardPage() {
     setAnalysisState({ dealNote: null, riskIndicators: null, benchmark: null, recommendation: null });
     console.log("After setting analysis State");
     try {
-      const analysisResult = await analyzeStartupData(ingestionData.text, ingestionData.files);
+      const dataParts: string[] = [];
+      if (ingestionData.text && ingestionData.text.trim()) {
+        dataParts.push(ingestionData.text);
+      }
+
+      if (ingestionData.files && ingestionData.files.length > 0) {
+        for (const file of ingestionData.files) {
+          const dataUri = `data:${file.type};base64,${file.data}`;
+          try {
+            console.log("Extracting text from:", file.name);
+            const extracted = await extractTextFromDocument({ docDataUri: dataUri });
+            dataParts.push(extracted.text);
+            console.log("Successfully extracted text from:", file.name);
+          } catch (error) {
+            console.error(`Error extracting text from ${file.name}:`, error);
+            toast({
+              variant: "destructive",
+              title: `Failed to process ${file.name}`,
+              description: "Could not extract text from the file. Please check the console.",
+            });
+          }
+        }
+      }
+      
+      const combinedData = dataParts.join('\n\n').trim();
+
+      if (!combinedData) {
+        toast({
+          variant: "destructive",
+          title: "No data to analyze",
+          description: "Please provide text or upload a file.",
+        });
+        setIsLoading(false);
+        return;
+      }
+
+      const analysisResult = await analyzeStartupData(combinedData);
       if (analysisResult) {
         setAnalysisState((prevState) => ({
           ...prevState,
