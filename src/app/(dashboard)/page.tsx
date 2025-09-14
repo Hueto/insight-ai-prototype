@@ -26,6 +26,7 @@ export default function DashboardPage() {
 
   const handleAnalysis = async (ingestionData: IngestionInput) => {
     setIsLoading(true);
+    console.log("Analysis triggered with data:", ingestionData);
     setAnalysisState({ dealNote: null, riskIndicators: null, benchmark: null, recommendation: null });
     
     try {

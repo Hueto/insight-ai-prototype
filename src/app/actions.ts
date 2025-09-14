@@ -26,9 +26,6 @@ export async function analyzeStartupData(text?: string, files?: { name: string; 
     const combinedData = dataParts.join('\n\n').trim();
 
     if (!combinedData) {
-      // If after all processing, there's no data, we should not proceed.
-      // Returning null or throwing an error are both valid options.
-      // Let's throw an error to be more explicit.
       throw new Error("No data to analyze. Please provide text or upload a file.");
     }
     
