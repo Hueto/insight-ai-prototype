@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -79,6 +80,7 @@ ${urls.join('\n')}
         }
       } catch (error) {
         console.error('Error extracting or crawling URLs:', error);
+        // Do not re-throw; allow analysis to continue without URL data
       }
 
       setAnalysisState((prevState) => ({
