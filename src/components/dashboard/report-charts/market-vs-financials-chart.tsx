@@ -1,7 +1,7 @@
 'use client';
-import { TrendingUp, Wallet } from 'lucide-react';
-import { Scatter, ScatterChart, CartesianGrid, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer } from 'recharts';
-import { ChartTooltipContent } from '@/components/ui/chart';
+import { Scatter, ScatterChart, CartesianGrid, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
+import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
+import type { ChartConfig } from '@/components/ui/chart';
 
 interface MarketVsFinancialsChartProps {
   recommendationInput: {
@@ -9,6 +9,14 @@ interface MarketVsFinancialsChartProps {
     financialsWeight: number;
   } | null | undefined;
 }
+
+const chartConfig = {
+  weighting: {
+    label: 'Weighting',
+    color: 'hsl(var(--primary))',
+  },
+} satisfies ChartConfig;
+
 
 export default function MarketVsFinancialsChart({ recommendationInput }: MarketVsFinancialsChartProps) {
   if (!recommendationInput) return <div className="text-center text-sm text-muted-foreground">No data</div>;
@@ -22,7 +30,7 @@ export default function MarketVsFinancialsChart({ recommendationInput }: MarketV
 
   return (
     <div className="h-48">
-      <ResponsiveContainer width="100%" height="100%">
+      <ChartContainer config={chartConfig} className="w-full h-full">
         <ScatterChart
             margin={{
                 top: 20,
@@ -35,9 +43,9 @@ export default function MarketVsFinancialsChart({ recommendationInput }: MarketV
             <XAxis dataKey="market" type="number" name="Market Weight" unit="%" domain={[0, 100]} label={{ value: 'Market', position: 'insideBottom', offset: -10 }} />
             <YAxis dataKey="financials" type="number" name="Financials Weight" unit="%" domain={[0, 100]} label={{ value: 'Financials', angle: -90, position: 'insideLeft' }} />
             <Tooltip content={<ChartTooltipContent />} cursor={{ strokeDasharray: '3 3' }} />
-            <Scatter name="Weighting" data={data} fill="hsl(var(--primary))" />
+            <Scatter name="Weighting" data={data} fill="var(--color-weighting)" />
         </ScatterChart>
-      </ResponsiveContainer>
+      </ChartContainer>
     </div>
   );
 }
